@@ -13,6 +13,8 @@ interface Config {
   debuggingModel: string;
   language: string;
   opacity: number;
+  /** "Invisible mode": hide the window from screen capture, recording and sharing. */
+  invisible: boolean;
 }
 
 export class ConfigHelper extends EventEmitter {
@@ -24,7 +26,8 @@ export class ConfigHelper extends EventEmitter {
     solutionModel: "gemini-2.0-flash",
     debuggingModel: "gemini-2.0-flash",
     language: "python",
-    opacity: 1.0
+    opacity: 1.0,
+    invisible: true
   };
 
   constructor() {

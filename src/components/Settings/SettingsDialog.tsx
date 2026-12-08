@@ -184,6 +184,7 @@ export function SettingsDialog({ open: externalOpen, onOpenChange }: SettingsDia
   const [extractionModel, setExtractionModel] = useState("gpt-4o");
   const [solutionModel, setSolutionModel] = useState("gpt-4o");
   const [debuggingModel, setDebuggingModel] = useState("gpt-4o");
+  const [invisibleMode, setInvisibleMode] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const { showToast } = useToast();
 
@@ -213,6 +214,7 @@ export function SettingsDialog({ open: externalOpen, onOpenChange }: SettingsDia
         extractionModel?: string;
         solutionModel?: string;
         debuggingModel?: string;
+        invisible?: boolean;
       }
 
       window.electronAPI
@@ -223,6 +225,7 @@ export function SettingsDialog({ open: externalOpen, onOpenChange }: SettingsDia
           setExtractionModel(config.extractionModel || "gpt-4o");
           setSolutionModel(config.solutionModel || "gpt-4o");
           setDebuggingModel(config.debuggingModel || "gpt-4o");
+          setInvisibleMode(config.invisible !== false);
         })
         .catch((error: unknown) => {
           console.error("Failed to load config:", error);
@@ -263,6 +266,7 @@ export function SettingsDialog({ open: externalOpen, onOpenChange }: SettingsDia
         extractionModel,
         solutionModel,
         debuggingModel,
+        invisible: invisibleMode,
       });
       
       if (result) {
@@ -457,6 +461,27 @@ export function SettingsDialog({ open: externalOpen, onOpenChange }: SettingsDia
             </div>
           </div>
           
+          <div className="space-y-2 mt-4">
+            <label className="text-sm font-medium text-white">Window</label>
+            <div className="bg-black/30 border border-white/10 rounded-lg p-3">
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={invisibleMode}
+                  onChange={(e) => setInvisibleMode(e.target.checked)}
+                />
+                <span className="text-white/80 text-xs">
+                  Invisible mode
+                  <span className="block text-white/40">
+                    Keeps the window out of screen recordings, screen shares and screenshots. Turn off to have it
+                    appear in them like a normal window. The window always stays out of the taskbar.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
           <div className="space-y-2 mt-4">
             <label className="text-sm font-medium text-white mb-2 block">Keyboard Shortcuts</label>
             <div className="bg-black/30 border border-white/10 rounded-lg p-3">

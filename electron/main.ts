@@ -101,6 +101,7 @@ export interface IIpcHandlerDeps {
   takeScreenshot: () => Promise<string>
   getView: () => "queue" | "solutions" | "debug"
   toggleMainWindow: () => void
+  setInvisible: (enabled: boolean) => void
   clearQueues: () => void
   setView: (view: "queue" | "solutions" | "debug") => void
   moveWindowLeft: () => void
@@ -308,27 +309,9 @@ async function createWindow(): Promise<void> {
     return { action: "allow" };
   })
 
-  // Enhanced screen capture resistance
-  state.mainWindow.setContentProtection(true)
-
-  state.mainWindow.setVisibleOnAllWorkspaces(true, {
-    visibleOnFullScreen: true
-  })
+  // Screen capture resistance ("invisible mode"), configurable in Settings
+  applyInvisibility(configHelper.loadConfig().invisible !== false)
   state.mainWindow.setAlwaysOnTop(true, "screen-saver", 1)
-
-  // Additional screen capture resistance settings
-  if (process.platform === "darwin") {
-    // Prevent window from being captured in screenshots
-    state.mainWindow.setHiddenInMissionControl(true)
-    state.mainWindow.setWindowButtonVisibility(false)
-    state.mainWindow.setBackgroundColor("#00000000")
-
-    // Prevent window from being included in window switcher
-    state.mainWindow.setSkipTaskbar(true)
-
-    // Disable window shadow
-    state.mainWindow.setHasShadow(false)
-  }
 
   // Prevent the window from being captured by screen recording
   state.mainWindow.webContents.setBackgroundThrottling(false)
@@ -387,6 +370,23 @@ function handleWindowClosed(): void {
   state.windowSize = null
 }
 
+// "Invisible mode": hides the window from screen capture, recording and
+// sharing. Toggled from Settings; no effect when the window is not open yet.
+function applyInvisibility(enabled: boolean): void {
+  const win = state.mainWindow
+  if (!win || win.isDestroyed()) return
+  win.setContentProtection(enabled)
+  win.setVisibleOnAllWorkspaces(enabled, { visibleOnFullScreen: enabled })
+  // The window is an overlay: it never appears in the taskbar, regardless of this setting.
+  if (process.platform === "darwin") {
+    // macOS extras: Mission Control, window switcher, shadow
+    win.setHiddenInMissionControl(enabled)
+    win.setHasShadow(!enabled)
+    win.setWindowButtonVisibility(!enabled)
+  }
+  console.log(`Invisible mode ${enabled ? "on" : "off"}`)
+}
+
 // Window visibility functions
 function hideMainWindow(): void {
   if (!state.mainWindow?.isDestroyed()) {
@@ -410,10 +410,7 @@ function showMainWindow(): void {
     }
     state.mainWindow.setIgnoreMouseEvents(false);
     state.mainWindow.setAlwaysOnTop(true, "screen-saver", 1);
-    state.mainWindow.setVisibleOnAllWorkspaces(true, {
-      visibleOnFullScreen: true
-    });
-    state.mainWindow.setContentProtection(true);
+    applyInvisibility(configHelper.loadConfig().invisible !== false);
     state.mainWindow.setOpacity(0); // Set opacity to 0 before showing
     state.mainWindow.showInactive(); // Use showInactive instead of show+focus
     state.mainWindow.setOpacity(1); // Then set opacity to 1 after showing
@@ -543,6 +540,7 @@ async function initializeApp() {
       takeScreenshot,
       getView,
       toggleMainWindow,
+      setInvisible: (enabled: boolean) => applyInvisibility(enabled),
       clearQueues,
       setView,
       moveWindowLeft: () =>

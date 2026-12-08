@@ -14,7 +14,12 @@ export function initializeIpcHandlers(deps: IIpcHandlerDeps): void {
   })
 
   ipcMain.handle("update-config", (_event, updates) => {
-    return configHelper.updateConfig(updates);
+    const next = configHelper.updateConfig(updates);
+    // Window options are applied immediately, not just saved.
+    if (updates && typeof updates.invisible === "boolean") {
+      deps.setInvisible(updates.invisible);
+    }
+    return next;
   })
 
   ipcMain.handle("check-api-key", () => {
