@@ -53,13 +53,12 @@ export interface ElectronAPI {
   openSettingsPortal: () => Promise<void>
   getPlatform: () => string
   
-  // New methods for OpenAI integration
-  getConfig: () => Promise<{ apiKey: string; model: string }>
-  updateConfig: (config: { apiKey?: string; model?: string }) => Promise<boolean>
-  checkApiKey: () => Promise<boolean>
-  validateApiKey: (apiKey: string) => Promise<{ valid: boolean; error?: string }>
+  // Claude Code integration
+  getConfig: () => Promise<{ model: string; language: string; opacity: number }>
+  updateConfig: (config: { model?: string; language?: string; opacity?: number }) => Promise<{ model: string; language: string; opacity: number }>
+  checkClaudeLogin: () => Promise<boolean>
   openLink: (url: string) => void
-  onApiKeyInvalid: (callback: () => void) => () => void
+  onClaudeLoginRequired: (callback: () => void) => () => void
   removeListener: (eventName: string, callback: (...args: any[]) => void) => void
 }
 

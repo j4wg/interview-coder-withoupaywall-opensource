@@ -17,22 +17,8 @@ export function initializeIpcHandlers(deps: IIpcHandlerDeps): void {
     return configHelper.updateConfig(updates);
   })
 
-  ipcMain.handle("check-api-key", () => {
-    return configHelper.hasApiKey();
-  })
-  
-  ipcMain.handle("validate-api-key", async (_event, apiKey) => {
-    // First check the format
-    if (!configHelper.isValidApiKeyFormat(apiKey)) {
-      return { 
-        valid: false, 
-        error: "Invalid API key format. OpenAI API keys start with 'sk-'" 
-      };
-    }
-    
-    // Then test the API key with OpenAI
-    const result = await configHelper.testApiKey(apiKey);
-    return result;
+  ipcMain.handle("check-claude-login", () => {
+    return deps.processingHelper?.checkClaudeLogin()
   })
 
   // Credits handlers
@@ -91,15 +77,6 @@ export function initializeIpcHandlers(deps: IIpcHandlerDeps): void {
 
   // Screenshot processing handlers
   ipcMain.handle("process-screenshots", async () => {
-    // Check for API key before processing
-    if (!configHelper.hasApiKey()) {
-      const mainWindow = deps.getMainWindow();
-      if (mainWindow) {
-        mainWindow.webContents.send(deps.PROCESSING_EVENTS.API_KEY_INVALID);
-      }
-      return;
-    }
-    
     await deps.processingHelper?.processScreenshots()
   })
 
@@ -234,15 +211,6 @@ export function initializeIpcHandlers(deps: IIpcHandlerDeps): void {
   // Process screenshot handlers
   ipcMain.handle("trigger-process-screenshots", async () => {
     try {
-      // Check for API key before processing
-      if (!configHelper.hasApiKey()) {
-        const mainWindow = deps.getMainWindow();
-        if (mainWindow) {
-          mainWindow.webContents.send(deps.PROCESSING_EVENTS.API_KEY_INVALID);
-        }
-        return { success: false, error: "API key required" };
-      }
-      
       await deps.processingHelper?.processScreenshots()
       return { success: true }
     } catch (error) {

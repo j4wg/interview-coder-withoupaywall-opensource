@@ -122,7 +122,6 @@
   "license": "AGPL-3.0-or-later",
   "description": "An invisible desktop application to help you pass your technical interviews.",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "@electron/notarize": "^2.3.0",
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
@@ -132,7 +131,6 @@
     "@radix-ui/react-toast": "^1.2.2",
     "@supabase/supabase-js": "^2.49.4",
     "@tanstack/react-query": "^5.64.0",
-    "axios": "^1.7.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "diff": "^7.0.0",
@@ -142,7 +140,6 @@
     "electron-updater": "^6.3.9",
     "form-data": "^4.0.1",
     "lucide-react": "^0.460.0",
-    "openai": "^4.28.4",
     "react": "^18.2.0",
     "react-code-blocks": "^0.1.6",
     "react-dom": "^18.2.0",

@@ -14,26 +14,24 @@
 > 
 > **Before submitting feature requests or expecting personalized support, please understand this project exists purely as a community resource.** If you value what's been created, the best way to show appreciation is by contributing code, documentation, or helping other users.
 
-> ## 🔑 API KEY INFORMATION - UPDATED
+> ## 🔑 NO API KEY NEEDED
 >
-> We have tested and confirmed that **both Gemini and OpenAI APIs work properly** with the current version. If you are experiencing issues with your API keys:
+> Requests run through [Claude Code](https://code.claude.com) on your machine, using the account it is logged in to, and count against that account's limits. If the app says Claude Code was not found or is not logged in:
 >
-> - Try deleting your API key entry from the config file located in your user data directory
-> - Log out and log back in to the application
-> - Check your API key dashboard to verify the key is active and has sufficient credits
-> - Ensure you're using the correct API key format (OpenAI keys start with "sk-")
+> - Run `claude auth status` in a terminal to check the login, and `claude auth login` to log in
+> - Select **Check Again** in the app
 >
 > The configuration file is stored at: `C:\Users\[USERNAME]\AppData\Roaming\interview-coder-v1\config.json` (on Windows) or `/Users/[USERNAME]/Library/Application Support/interview-coder-v1/config.json` (on macOS)
 
 ## Free, Open-Source AI-Powered Interview Preparation Tool
 
-This project provides a powerful alternative to premium coding interview platforms. It delivers the core functionality of paid interview preparation tools but in a free, open-source package. Using your own OpenAI API key, you get access to advanced features like AI-powered problem analysis, solution generation, and debugging assistance - all running locally on your machine.
+This project provides a powerful alternative to premium coding interview platforms. It delivers the core functionality of paid interview preparation tools but in a free, open-source package. Using your own Claude Code login, you get access to advanced features like AI-powered problem analysis, solution generation, and debugging assistance.
 
 ### Why This Exists
 
 The best coding interview tools are often behind expensive paywalls, making them inaccessible to many students and job seekers. This project provides the same powerful functionality without the cost barrier, letting you:
 
-- Use your own API key (pay only for what you use)
+- Use your existing Claude plan, with no separate API key
 - Run everything locally on your machine with complete privacy
 - Make customizations to suit your specific needs
 - Learn from and contribute to an open-source tool
@@ -42,7 +40,7 @@ The best coding interview tools are often behind expensive paywalls, making them
 
 The codebase is designed to be adaptable:
 
-- **AI Models**: Though currently using OpenAI's models, you can modify the code to integrate with other providers like Claude, Deepseek, Llama, or any model with an API. All integration code is in `electron/ProcessingHelper.ts` and UI settings are in `src/components/Settings/SettingsDialog.tsx`.
+- **AI Models**: The app uses Claude through Claude Code. You can modify the code to integrate with other providers. The Claude Code integration is in `electron/claudeCli.ts`, prompts are in `electron/ProcessingHelper.ts`, and UI settings are in `src/components/Settings/SettingsDialog.tsx`.
 - **Languages**: Add support for additional programming languages
 - **Features**: Extend the functionality with new capabilities 
 - **UI**: Customize the interface to your preferences
@@ -53,12 +51,12 @@ All it takes is modest JavaScript/TypeScript knowledge and understanding of the 
 
 - 🎯 99% Invisibility: Undetectable window that bypasses most screen capture methods
 - 📸 Smart Screenshot Capture: Capture both question text and code separately for better analysis
-- 🤖 AI-Powered Analysis: Automatically extracts and analyzes coding problems using GPT-4o
+- 🤖 AI-Powered Analysis: Automatically extracts and analyzes coding problems using Claude
 - 💡 Solution Generation: Get detailed explanations and solutions with time/space complexity analysis
 - 🔧 Real-time Debugging: Debug your code with AI assistance and structured feedback
 - 🎨 Advanced Window Management: Freely move, resize, change opacity, and zoom the window
-- 🔄 Model Selection: Choose between GPT-4o and GPT-4o-mini for different processing stages
-- 🔒 Privacy-Focused: Your API key and data never leave your computer except for OpenAI API calls
+- 🔄 Model Selection: Choose between Claude Sonnet, Opus and Fable
+- 🔒 Privacy-Focused: Your screenshots only leave your computer in requests to Claude
 
 ## Global Commands
 
@@ -96,7 +94,7 @@ Note: The application is **NOT** invisible to:
 
 - Node.js (v16 or higher)
 - npm or bun package manager
-- OpenAI API Key
+- [Claude Code](https://code.claude.com), installed and logged in
 - Screen Recording Permission for Terminal/IDE
   - On macOS:
     1. Go to System Preferences > Security & Privacy > Privacy > Screen Recording
@@ -180,9 +178,9 @@ The packaged applications will be available in the `release` directory.
 
 - **Window Manager Compatibility**: Some window management tools (like Rectangle Pro on macOS) may interfere with the app's window movement. Consider disabling them temporarily.
 
-- **API Usage**: Be mindful of your OpenAI API key's rate limits and credit usage. Vision API calls are more expensive than text-only calls.
+- **Usage**: Requests count against the limits of the account Claude Code is logged in to.
 
-- **LLM Customization**: You can easily customize the app to include LLMs like Claude, Deepseek, or Grok by modifying the API calls in `ProcessingHelper.ts` and related UI components.
+- **LLM Customization**: You can easily customize the app to include other LLMs by modifying `claudeCli.ts`, `ProcessingHelper.ts` and related UI components.
 
 - **Common Issues**:
   - Run `npm run clean` before starting the app for a fresh build
@@ -194,7 +192,7 @@ The packaged applications will be available in the `release` directory.
 
 | Feature | Premium Tools (Paid) | CodeInterviewAssist (This Project) |
 |---------|------------------------|----------------------------------------|
-| Price | $60/month subscription | Free (only pay for your API usage) |
+| Price | $60/month subscription | Free (uses your Claude plan) |
 | Solution Generation | ✅ | ✅ |
 | Debugging Assistance | ✅ | ✅ |
 | Invisibility | ✅ | ✅ |
@@ -202,7 +200,7 @@ The packaged applications will be available in the `release` directory.
 | Time/Space Complexity Analysis | ✅ | ✅ |
 | Window Management | ✅ | ✅ |
 | Auth System | Required | None (Simplified) |
-| Payment Processing | Required | None (Use your own API key) |
+| Payment Processing | Required | None (Use your own Claude plan) |
 | Privacy | Server-processed | 100% Local Processing |
 | Customization | Limited | Full Source Code Access |
 | Model Selection | Limited | Choice Between Models |
@@ -215,14 +213,14 @@ The packaged applications will be available in the `release` directory.
 - Vite
 - Tailwind CSS
 - Radix UI Components
-- OpenAI API
+- Claude Code
 
 ## How It Works
 
 1. **Initial Setup**
    - Launch the invisible window
-   - Enter your OpenAI API key in the settings
-   - Choose your preferred model for extraction, solution generation, and debugging
+   - Log in to Claude Code if you have not already
+   - Choose your preferred model in the settings
 
 2. **Capturing Problem**
    - Use global shortcut [Control or Cmd + H] to take screenshots of code problems
@@ -231,9 +229,9 @@ The packaged applications will be available in the `release` directory.
 
 3. **Processing**
    - Press [Control or Cmd + Enter] to analyze the screenshots
-   - AI extracts problem requirements from the screenshots using GPT-4 Vision API
+   - AI extracts problem requirements from the screenshots using Claude
    - The model generates an optimal solution based on the extracted information
-   - All analysis is done using your personal OpenAI API key
+   - All analysis is done through your own Claude Code login
 
 4. **Solution & Debugging**
    - View the generated solutions with detailed explanations
@@ -257,21 +255,17 @@ The packaged applications will be available in the `release` directory.
 
 ## Adding More AI Models
 
-This application is built with extensibility in mind. You can easily add support for additional LLMs alongside the existing OpenAI integration:
+This application is built with extensibility in mind. You can easily add support for additional LLMs alongside the existing Claude Code integration:
 
-- You can add Claude, Deepseek, Grok, or any other AI model as alternative options
+- You can add Deepseek, Grok, or any other AI model as alternative options
 - The application architecture allows for multiple LLM backends to coexist
 - Users can have the freedom to choose their preferred AI provider
 
-To add new models, simply extend the API integration in `electron/ProcessingHelper.ts` and add the corresponding UI options in `src/components/Settings/SettingsDialog.tsx`. The modular design makes this straightforward without disrupting existing functionality.
+To add new models, simply extend the integration in `electron/ProcessingHelper.ts` and add the corresponding UI options in `src/components/Settings/SettingsDialog.tsx`. The modular design makes this straightforward without disrupting existing functionality.
 
 ## Configuration
 
-- **OpenAI API Key**: Your personal API key is stored locally and only used for API calls to OpenAI
-- **Model Selection**: You can choose between GPT-4o and GPT-4o-mini for each stage of processing:
-  - Problem Extraction: Analyzes screenshots to understand the coding problem
-  - Solution Generation: Creates optimized solutions with explanations
-  - Debugging: Provides detailed analysis of errors and improvement suggestions
+- **Model Selection**: Choose Claude Sonnet, Opus or Fable for solving and debugging
 - **Language**: Select your preferred programming language for solutions
 - **Window Controls**: Adjust opacity, position, and zoom level using keyboard shortcuts
 - **All settings are stored locally** in your user data directory and persist between sessions
