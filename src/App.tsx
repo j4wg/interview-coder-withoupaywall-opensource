@@ -42,9 +42,7 @@ function App() {
   const [credits, setCredits] = useState<number>(999) // Unlimited credits
   const [currentLanguage, setCurrentLanguage] = useState<string>("python")
   const [isInitialized, setIsInitialized] = useState(false)
-  const [hasApiKey, setHasApiKey] = useState(false)
-  const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false)
-  // Note: Model selection is now handled via separate extraction/solution/debugging model settings
+  const [isClaudeReady, setIsClaudeReady] = useState<boolean | null>(null) // null until checked
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
@@ -83,28 +81,21 @@ function App() {
     []
   )
 
-  // Check for OpenAI API key and prompt if not found
+  const checkClaudeLogin = useCallback(async () => {
+    const isLoggedIn = await window.electronAPI.checkClaudeLogin()
+    setIsClaudeReady(isLoggedIn)
+    return isLoggedIn
+  }, [])
+
+  // Check that Claude Code is installed and logged in
   useEffect(() => {
-    const checkApiKey = async () => {
-      try {
-        const hasKey = await window.electronAPI.checkApiKey()
-        setHasApiKey(hasKey)
-        
-        // If no API key is found, show the settings dialog after a short delay
-        if (!hasKey) {
-          setTimeout(() => {
-            setIsSettingsOpen(true)
-          }, 1000)
-        }
-      } catch (error) {
-        console.error("Failed to check API key:", error)
-      }
-    }
-    
     if (isInitialized) {
-      checkApiKey()
+      checkClaudeLogin().catch((error) => {
+        console.error("Failed to check Claude Code login:", error)
+        setIsClaudeReady(false)
+      })
     }
-  }, [isInitialized])
+  }, [isInitialized, checkClaudeLogin])
 
   // Initialize dropdown handler
   useEffect(() => {
@@ -165,9 +156,6 @@ function App() {
           updateLanguage("python")
         }
         
-        // Model settings are now managed through the settings dialog
-        // and stored in config as extractionModel, solutionModel, and debuggingModel
-        
         markInitialized()
       } catch (error) {
         console.error("Failed to initialize app:", error)
@@ -180,17 +168,9 @@ function App() {
     initializeApp()
 
     // Event listeners for process events
-    const onApiKeyInvalid = () => {
-      showToast(
-        "API Key Invalid",
-        "Your OpenAI API key appears to be invalid or has insufficient credits",
-        "error"
-      )
-      setApiKeyDialogOpen(true)
-    }
-
-    // Setup API key invalid listener
-    window.electronAPI.onApiKeyInvalid(onApiKeyInvalid)
+    const unsubscribeLoginRequired = window.electronAPI.onClaudeLoginRequired(() => {
+      setIsClaudeReady(false)
+    })
 
     // Define a no-op handler for solution success
     const unsubscribeSolutionSuccess = window.electronAPI.onSolutionSuccess(
@@ -202,54 +182,32 @@ function App() {
 
     // Cleanup function
     return () => {
-      window.electronAPI.removeListener("API_KEY_INVALID", onApiKeyInvalid)
+      unsubscribeLoginRequired()
       unsubscribeSolutionSuccess()
       window.__IS_INITIALIZED__ = false
       setIsInitialized(false)
     }
   }, [updateCredits, updateLanguage, markInitialized, showToast])
 
-  // API Key dialog management
-  const handleOpenSettings = useCallback(() => {
-    console.log('Opening settings dialog');
-    setIsSettingsOpen(true);
-  }, []);
-  
   const handleCloseSettings = useCallback((open: boolean) => {
     console.log('Settings dialog state changed:', open);
     setIsSettingsOpen(open);
   }, []);
-
-  const handleApiKeySave = useCallback(async (apiKey: string) => {
-    try {
-      await window.electronAPI.updateConfig({ apiKey })
-      setHasApiKey(true)
-      showToast("Success", "API key saved successfully", "success")
-      
-      // Reload app after a short delay to reinitialize with the new API key
-      setTimeout(() => {
-        window.location.reload()
-      }, 1500)
-    } catch (error) {
-      console.error("Failed to save API key:", error)
-      showToast("Error", "Failed to save API key", "error")
-    }
-  }, [showToast])
 
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <ToastContext.Provider value={{ showToast }}>
           <div className="relative">
-            {isInitialized ? (
-              hasApiKey ? (
+            {isInitialized && isClaudeReady !== null ? (
+              isClaudeReady ? (
                 <SubscribedApp
                   credits={credits}
                   currentLanguage={currentLanguage}
                   setLanguage={updateLanguage}
                 />
               ) : (
-                <WelcomeScreen onOpenSettings={handleOpenSettings} />
+                <WelcomeScreen onCheckLogin={checkClaudeLogin} />
               )
             ) : (
               <div className="min-h-screen bg-black flex items-center justify-center">
