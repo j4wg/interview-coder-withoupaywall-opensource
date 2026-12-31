@@ -7,7 +7,7 @@ export const PROCESSING_EVENTS = {
   UNAUTHORIZED: "procesing-unauthorized",
   NO_SCREENSHOTS: "processing-no-screenshots",
   OUT_OF_CREDITS: "out-of-credits",
-  API_KEY_INVALID: "api-key-invalid",
+  CLAUDE_LOGIN_REQUIRED: "claude-login-required",
 
   //states for generating the initial solution
   INITIAL_START: "initial-start",
@@ -203,9 +203,9 @@ const electronAPI = {
   },
   getPlatform: () => process.platform,
   
-  // New methods for OpenAI API integration
+  // Claude Code integration
   getConfig: () => ipcRenderer.invoke("get-config"),
-  updateConfig: (config: { apiKey?: string; model?: string; language?: string; opacity?: number }) => 
+  updateConfig: (config: { model?: string; language?: string; opacity?: number }) => 
     ipcRenderer.invoke("update-config", config),
   onShowSettings: (callback: () => void) => {
     const subscription = () => callback()
@@ -214,16 +214,14 @@ const electronAPI = {
       ipcRenderer.removeListener("show-settings-dialog", subscription)
     }
   },
-  checkApiKey: () => ipcRenderer.invoke("check-api-key"),
-  validateApiKey: (apiKey: string) => 
-    ipcRenderer.invoke("validate-api-key", apiKey),
+  checkClaudeLogin: () => ipcRenderer.invoke("check-claude-login"),
   openExternal: (url: string) => 
     ipcRenderer.invoke("openExternal", url),
-  onApiKeyInvalid: (callback: () => void) => {
+  onClaudeLoginRequired: (callback: () => void) => {
     const subscription = () => callback()
-    ipcRenderer.on(PROCESSING_EVENTS.API_KEY_INVALID, subscription)
+    ipcRenderer.on(PROCESSING_EVENTS.CLAUDE_LOGIN_REQUIRED, subscription)
     return () => {
-      ipcRenderer.removeListener(PROCESSING_EVENTS.API_KEY_INVALID, subscription)
+      ipcRenderer.removeListener(PROCESSING_EVENTS.CLAUDE_LOGIN_REQUIRED, subscription)
     }
   },
   removeListener: (eventName: string, callback: (...args: any[]) => void) => {

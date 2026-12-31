@@ -1,11 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from './ui/button';
 
 interface WelcomeScreenProps {
-  onOpenSettings: () => void;
+  onCheckLogin: () => Promise<boolean>;
 }
 
-export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onOpenSettings }) => {
+export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onCheckLogin }) => {
+  const [isChecking, setIsChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+
+  const handleCheckLogin = async () => {
+    setIsChecking(true);
+    setCheckFailed(!(await onCheckLogin()));
+    setIsChecking(false);
+  };
+
   return (
     <div className="bg-black min-h-screen flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full bg-black border border-white/10 rounded-xl p-6 shadow-lg">
@@ -54,14 +63,19 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onOpenSettings }) 
         <div className="bg-white/5 border border-white/10 rounded-lg p-4 mb-6">
           <h3 className="text-white/90 font-medium mb-2">Getting Started</h3>
           <p className="text-white/70 text-sm mb-3">
-            Before using the application, you need to configure your OpenAI API key.
+            This app uses your Claude Code login, so no API key is needed. Install Claude Code,
+            run <code className="text-white/90">claude auth login</code> in a terminal, then check again.
           </p>
           <Button 
             className="w-full px-4 py-3 bg-white text-black rounded-xl font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
-            onClick={onOpenSettings}
+            onClick={handleCheckLogin}
+            disabled={isChecking}
           >
-            Open Settings
+            {isChecking ? "Checking..." : "Check Again"}
           </Button>
+          {checkFailed && !isChecking && (
+            <p className="text-red-400 text-xs mt-2">Claude Code was not found or is not logged in.</p>
+          )}
         </div>
         
         <div className="text-white/40 text-xs text-center">

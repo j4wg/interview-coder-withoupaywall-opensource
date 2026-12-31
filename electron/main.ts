@@ -40,7 +40,7 @@ const state = {
     UNAUTHORIZED: "processing-unauthorized",
     NO_SCREENSHOTS: "processing-no-screenshots",
     OUT_OF_CREDITS: "out-of-credits",
-    API_KEY_INVALID: "api-key-invalid",
+    CLAUDE_LOGIN_REQUIRED: "claude-login-required",
     INITIAL_START: "initial-start",
     PROBLEM_EXTRACTED: "problem-extracted",
     SOLUTION_SUCCESS: "solution-success",
@@ -524,11 +524,6 @@ async function initializeApp() {
     app.setPath('cache', cachePath)
       
     loadEnvVariables()
-    
-    // Ensure a configuration file exists
-    if (!configHelper.hasApiKey()) {
-      console.log("No API key found in configuration. User will need to set up.")
-    }
     
     initializeHelpers()
     initializeIpcHandlers({
